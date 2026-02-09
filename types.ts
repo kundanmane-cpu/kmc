@@ -24,6 +24,7 @@ export interface FAQItem {
 export interface AuditFormData {
   name: string;
   email: string;
+  phoneNumber: string;
   instagramHandle: string;
   niche: string;
   goal: string;
