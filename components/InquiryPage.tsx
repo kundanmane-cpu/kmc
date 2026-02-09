@@ -11,7 +11,8 @@ import {
   MessageSquare, 
   Sparkles,
   Zap,
-  ShieldCheck
+  ShieldCheck,
+  Phone
 } from 'lucide-react';
 import { PRICING_PLANS } from '../constants';
 
@@ -26,6 +27,7 @@ const InquiryPage: React.FC<InquiryPageProps> = ({ onBack, initialPlan }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phoneNumber: '',
     handle: '',
     plan: initialPlan || PRICING_PLANS[1].name,
     message: ''
@@ -41,6 +43,7 @@ const InquiryPage: React.FC<InquiryPageProps> = ({ onBack, initialPlan }) => {
       const searchParams = new URLSearchParams();
       searchParams.append('name', formData.name);
       searchParams.append('email', formData.email);
+      searchParams.append('phoneNumber', formData.phoneNumber);
       searchParams.append('instagramHandle', formData.handle);
       searchParams.append('niche', `Selected Plan: ${formData.plan}`);
       searchParams.append('goal', formData.message);
@@ -52,6 +55,20 @@ const InquiryPage: React.FC<InquiryPageProps> = ({ onBack, initialPlan }) => {
       });
 
       setSuccess(true);
+      
+      const existing = JSON.parse(localStorage.getItem('thrivex_submissions') || '[]');
+      const newEntry = {
+        name: formData.name,
+        email: formData.email,
+        phoneNumber: formData.phoneNumber,
+        instagramHandle: formData.handle,
+        niche: `Plan: ${formData.plan}`,
+        goal: formData.message,
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        status: 'pending'
+      };
+      localStorage.setItem('thrivex_submissions', JSON.stringify([newEntry, ...existing]));
     } catch (err) {
       console.error('Submission error:', err);
       alert('There was an error syncing with our systems. Please try again.');
@@ -180,6 +197,20 @@ const InquiryPage: React.FC<InquiryPageProps> = ({ onBack, initialPlan }) => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Phone Number</label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                      <input 
+                        required
+                        type="tel"
+                        placeholder="+1 (555) 000-0000"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 focus:outline-none focus:border-purple-500/50 transition-all text-white"
+                        value={formData.phoneNumber}
+                        onChange={e => setFormData({...formData, phoneNumber: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">IG Handle</label>
                     <div className="relative">
                       <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -193,18 +224,19 @@ const InquiryPage: React.FC<InquiryPageProps> = ({ onBack, initialPlan }) => {
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Select Plan</label>
-                    <select 
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 focus:outline-none focus:border-purple-500/50 transition-all text-white appearance-none cursor-pointer"
-                      value={formData.plan}
-                      onChange={e => setFormData({...formData, plan: e.target.value})}
-                    >
-                      {PRICING_PLANS.map(p => (
-                        <option key={p.name} value={p.name} className="bg-slate-900">{p.name}</option>
-                      ))}
-                    </select>
-                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-widest pl-1">Select Plan</label>
+                  <select 
+                    className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 focus:outline-none focus:border-purple-500/50 transition-all text-white appearance-none cursor-pointer"
+                    value={formData.plan}
+                    onChange={e => setFormData({...formData, plan: e.target.value})}
+                  >
+                    {PRICING_PLANS.map(p => (
+                      <option key={p.name} value={p.name} className="bg-slate-900">{p.name}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="space-y-2">

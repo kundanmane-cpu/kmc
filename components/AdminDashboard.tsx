@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Database, Trash2, Calendar, Instagram, User, Mail, Search, RefreshCcw } from 'lucide-react';
+import { Database, Trash2, Calendar, Instagram, User, Mail, Search, Phone } from 'lucide-react';
 import { AuditFormData } from '../types';
 
 interface Submission extends AuditFormData {
@@ -35,7 +35,8 @@ const AdminDashboard: React.FC = () => {
   const filteredSubmissions = submissions.filter(s => 
     s.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
     s.instagramHandle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.email?.toLowerCase().includes(searchTerm.toLowerCase())
+    s.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    s.phoneNumber?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -73,7 +74,7 @@ const AdminDashboard: React.FC = () => {
                 <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center text-white font-bold">
                   {sub.name.charAt(0)}
                 </div>
-                <button onClick={() => deleteSubmission(sub.id)} className="text-slate-600 hover:text-red-400">
+                <button onClick={() => deleteSubmission(sub.id)} className="text-slate-600 hover:text-red-400 transition-colors">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -83,7 +84,11 @@ const AdminDashboard: React.FC = () => {
               <div className="space-y-2 mt-4 text-sm">
                 <div className="flex items-center space-x-2 text-slate-400">
                   <Mail className="w-3.5 h-3.5 text-blue-400" />
-                  <span>{sub.email}</span>
+                  <span className="truncate">{sub.email}</span>
+                </div>
+                <div className="flex items-center space-x-2 text-slate-400">
+                  <Phone className="w-3.5 h-3.5 text-green-400" />
+                  <span>{sub.phoneNumber}</span>
                 </div>
                 <div className="flex items-center space-x-2 text-slate-400">
                   <Instagram className="w-3.5 h-3.5 text-pink-400" />
@@ -91,14 +96,24 @@ const AdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-white/5 flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase">
-                <div className="flex items-center space-x-1">
-                  <Calendar className="w-3 h-3" />
-                  <span>{sub.timestamp}</span>
+              <div className="mt-6 pt-4 border-t border-white/5 flex flex-col space-y-2">
+                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider line-clamp-2 italic">
+                  Goal: {sub.goal}
+                </p>
+                <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 uppercase">
+                  <div className="flex items-center space-x-1">
+                    <Calendar className="w-3 h-3" />
+                    <span>{sub.timestamp}</span>
+                  </div>
                 </div>
               </div>
             </motion.div>
           ))}
+          {filteredSubmissions.length === 0 && (
+            <div className="col-span-full py-20 text-center glass rounded-3xl border border-dashed border-white/10">
+              <p className="text-slate-500 font-medium">No leads found in the matrix.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, CheckCircle2, Sparkles, Instagram, Target, User, Mail, AlertCircle } from 'lucide-react';
+import { Send, CheckCircle2, Sparkles, Instagram, Target, User, Mail, Phone } from 'lucide-react';
 import { AuditFormData } from '../types';
 
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxzJsciFHawdlOLRWcKY6ezJ5wuy9BO8hFZsih-CavLgIYvmBS1crSROIkKgoLFHKAP/exec';
@@ -10,6 +10,7 @@ const AuditForm: React.FC = () => {
   const [formData, setFormData] = useState<AuditFormData>({
     name: '',
     email: '',
+    phoneNumber: '',
     instagramHandle: '',
     niche: '',
     goal: ''
@@ -17,7 +18,6 @@ const AuditForm: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +28,7 @@ const AuditForm: React.FC = () => {
       const searchParams = new URLSearchParams();
       searchParams.append('name', formData.name);
       searchParams.append('email', formData.email);
+      searchParams.append('phoneNumber', formData.phoneNumber);
       searchParams.append('instagramHandle', formData.instagramHandle);
       searchParams.append('niche', formData.niche);
       searchParams.append('goal', formData.goal);
@@ -41,7 +42,6 @@ const AuditForm: React.FC = () => {
       setLoading(false);
       setSubmitted(true);
       
-      // Also save locally for the dashboard
       const existing = JSON.parse(localStorage.getItem('thrivex_submissions') || '[]');
       const newEntry = {
         ...formData,
@@ -130,7 +130,7 @@ const AuditForm: React.FC = () => {
                         <input 
                           required
                           type="text"
-                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50 transition-all"
                           placeholder="Jane Doe"
                           value={formData.name}
                           onChange={e => setFormData({...formData, name: e.target.value})}
@@ -144,7 +144,7 @@ const AuditForm: React.FC = () => {
                         <input 
                           required
                           type="email"
-                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50 transition-all"
                           placeholder="jane@example.com"
                           value={formData.email}
                           onChange={e => setFormData({...formData, email: e.target.value})}
@@ -153,18 +153,34 @@ const AuditForm: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="relative">
-                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 block">IG Handle</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="relative">
-                      <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                      <input 
-                        required
-                        type="text"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50"
-                        placeholder="@username"
-                        value={formData.instagramHandle}
-                        onChange={e => setFormData({...formData, instagramHandle: e.target.value})}
-                      />
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 block">Phone Number</label>
+                      <div className="relative">
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                        <input 
+                          required
+                          type="tel"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50 transition-all"
+                          placeholder="+1 (555) 000-0000"
+                          value={formData.phoneNumber}
+                          onChange={e => setFormData({...formData, phoneNumber: e.target.value})}
+                        />
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2 block">IG Handle</label>
+                      <div className="relative">
+                        <Instagram className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                        <input 
+                          required
+                          type="text"
+                          className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50 transition-all"
+                          placeholder="@username"
+                          value={formData.instagramHandle}
+                          onChange={e => setFormData({...formData, instagramHandle: e.target.value})}
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -175,7 +191,7 @@ const AuditForm: React.FC = () => {
                       <input 
                         required
                         type="text"
-                        className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-purple-500/50 transition-all"
                         placeholder="e.g. Fitness, SaaS"
                         value={formData.niche}
                         onChange={e => setFormData({...formData, niche: e.target.value})}
@@ -188,7 +204,7 @@ const AuditForm: React.FC = () => {
                     <textarea 
                       required
                       rows={3}
-                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 text-white focus:outline-none focus:border-purple-500/50 resize-none"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-4 text-white focus:outline-none focus:border-purple-500/50 resize-none transition-all"
                       placeholder="What do you want to achieve?"
                       value={formData.goal}
                       onChange={e => setFormData({...formData, goal: e.target.value})}
@@ -211,6 +227,7 @@ const AuditForm: React.FC = () => {
                       </>
                     )}
                   </motion.button>
+                  {error && <p className="text-red-400 text-xs text-center font-bold">{error}</p>}
                 </motion.form>
               )}
             </AnimatePresence>
